@@ -24,6 +24,9 @@ import DatesTab from './course-home/dates-tab';
 import GoalUnsubscribe from './course-home/goal-unsubscribe';
 import ProgressTab from './course-home/progress-tab/ProgressTab';
 import { TabContainer } from './tab-page';
+import InstructorChat from './course-chat/InstructorChat';
+import LearnerAsk from './course-chat/LearnerAsk';
+import { fetchChatTab } from './course-chat/fetchChatTab';
 
 import { fetchDatesTab, fetchOutlineTab, fetchProgressTab } from './course-home/data';
 import { fetchCourse } from './courseware/data';
@@ -100,6 +103,26 @@ subscribe(APP_READY, () => {
                       <DecodePageRoute>
                         <TabContainer tab="discussion" fetch={fetchDiscussionTab} slice="courseHome">
                           <DiscussionTab />
+                        </TabContainer>
+                      </DecodePageRoute>
+                    )}
+                  />
+                  <Route
+                    path={DECODE_ROUTES.CHAT}
+                    element={(
+                      <DecodePageRoute>
+                        <TabContainer tab="course_chat" fetch={fetchChatTab} slice="courseHome">
+                          <InstructorChat />
+                        </TabContainer>
+                      </DecodePageRoute>
+                    )}
+                  />
+                  <Route
+                    path={DECODE_ROUTES.ASK}
+                    element={(
+                      <DecodePageRoute>
+                        <TabContainer tab="course_ask" fetch={fetchChatTab} slice="courseHome">
+                          <LearnerAsk />
                         </TabContainer>
                       </DecodePageRoute>
                     )}

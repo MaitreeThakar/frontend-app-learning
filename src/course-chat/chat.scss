@@ -1,0 +1,95 @@
+.chat-layout {
+  display: flex;
+  height: 70vh;
+  min-height: 420px;
+  border: 1px solid #dee2e6;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.chat-sidebar {
+  width: 290px;
+  flex-shrink: 0;
+  border-right: 1px solid #dee2e6;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-thread-list {
+  overflow-y: auto;
+  flex: 1;
+}
+
+.chat-thread {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  border-bottom: 1px solid #f1f1f1;
+
+  &:hover,
+  &.active {
+    background: #f0f4f8;
+  }
+}
+
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-header {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  font-weight: 600;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  background: #efeae2;
+}
+
+.chat-bubble {
+  max-width: 75%;
+  width: fit-content;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.75rem;
+  white-space: pre-wrap;
+  word-break: break-word;
+
+  &.mine {
+    margin-left: auto;
+    background: #d9fdd3;
+  }
+
+  &.theirs {
+    margin-right: auto;
+    background: #fff;
+  }
+}
+
+.chat-time {
+  display: block;
+  font-size: 0.7rem;
+  color: #6c757d;
+  text-align: right;
+}
+
+.chat-day {
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6c757d;
+  margin: 0.5rem 0;
+}
+
+.chat-input {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-end;
+  padding: 0.75rem;
+  border-top: 1px solid #dee2e6;
+}

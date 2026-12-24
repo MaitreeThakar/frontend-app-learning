@@ -4,6 +4,8 @@ export const DECODE_ROUTES = {
   LIVE: '/course/:courseId/live',
   DATES: '/course/:courseId/dates',
   DISCUSSION: '/course/:courseId/discussion/:path/*',
+  CHAT: '/course/:courseId/chat',
+  ASK: '/course/:courseId/ask',
   PROGRESS: [
     '/course/:courseId/progress/:targetUserId/',
     '/course/:courseId/progress',
