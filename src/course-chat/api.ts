@@ -1,9 +1,14 @@
 import { getConfig } from '@edx/frontend-platform';
 import { getAuthenticatedHttpClient } from '@edx/frontend-platform/auth';
 
+export interface ChatAttachment {
+  filename: string;
+  url: string;
+}
 export interface ChatMessage {
   id: number;
   body: string;
+  attachments: ChatAttachment[];
   created_at: string;
   from_student: boolean;
   sender: string;
@@ -22,20 +27,41 @@ const baseUrl = (courseId: string) => `${getConfig().LMS_BASE_URL}/api/course_ch
 
 const afterQuery = (after?: number) => (after ? `?after=${after}` : '');
 
+
+
 export async function fetchLearnerMessages(courseId: string, after?: number): Promise<ChatMessage[]> {
   const { data } = await getAuthenticatedHttpClient().get(`${baseUrl(courseId)}/my-thread/messages/${afterQuery(after)}`);
   return data.messages;
 }
 
-export async function sendLearnerMessage(courseId: string, body: string): Promise<ChatMessage> {
-  const { data } = await getAuthenticatedHttpClient().post(`${baseUrl(courseId)}/my-thread/messages/`, { body });
+export async function sendLearnerMessage(courseId: string, body: string, files: File[]): Promise<ChatMessage> {
+  // Step 1: Create FormData
+  const formData = new FormData();
+
+  // Step 2: Add message text
+  formData.append('body', body);
+
+  // Step 3: Add file if one was selected
+  files.forEach((file) => {
+    formData.append('files', file);
+  });
+
+  // Step 4: Send request to backend
+  const { data } = await getAuthenticatedHttpClient().post(
+    `${baseUrl(courseId)}/my-thread/messages/`,
+    formData,
+  );
+
   return data;
 }
 
 export async function fetchThreads(courseId: string): Promise<ChatThread[]> {
-  const { data } = await getAuthenticatedHttpClient().get(`${baseUrl(courseId)}/threads/`);
+  const { data } = await getAuthenticatedHttpClient().get(
+    `${baseUrl(courseId)}/threads/`,
+  );
   return data.threads;
 }
+
 
 export async function fetchThreadMessages(courseId: string, threadId: number, after?: number): Promise<ChatMessage[]> {
   const { data } = await getAuthenticatedHttpClient().get(
@@ -44,8 +70,22 @@ export async function fetchThreadMessages(courseId: string, threadId: number, af
   return data.messages;
 }
 
-export async function sendThreadMessage(courseId: string, threadId: number, body: string): Promise<ChatMessage> {
-  const { data } = await getAuthenticatedHttpClient().post(`${baseUrl(courseId)}/threads/${threadId}/messages/`, { body });
+export async function sendThreadMessage(courseId: string, threadId: number, body: string, files: File[]): Promise<ChatMessage> {
+  const formData = new FormData();
+
+  formData.append('body', body);
+
+
+  files.forEach((file) => {
+    formData.append('files', file);
+  });
+
+
+  const { data } = await getAuthenticatedHttpClient().post(
+    `${baseUrl(courseId)}/threads/${threadId}/messages/`,
+    formData,
+  );
+
   return data;
 }
 

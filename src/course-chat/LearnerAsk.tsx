@@ -11,8 +11,8 @@ const LearnerAsk = () => {
   const load = useCallback((after?: number) => fetchLearnerMessages(courseId, after), [courseId]);
   const { messages, error, addMessage } = useConversation(load);
 
-  const send = async (body: string) => {
-    addMessage(await sendLearnerMessage(courseId, body));
+  const send = async (body: string, files: File[]) => {
+    addMessage(await sendLearnerMessage(courseId, body, files));
   };
 
   return (

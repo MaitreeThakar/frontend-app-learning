@@ -17,8 +17,8 @@ const ThreadConversation = ({ courseId, thread }: { courseId: string; thread: Ch
   );
   const { messages, error, addMessage } = useConversation(load);
 
-  const send = async (body: string) => {
-    addMessage(await sendThreadMessage(courseId, thread.id, body));
+  const send = async (body: string, files: File[]) => {
+    addMessage(await sendThreadMessage(courseId, thread.id, body, files));
   };
 
   return (
