@@ -68,23 +68,46 @@ const MessageList = ({ messages }: { messages: ChatMessage[] }) => {
                     getConfig().LMS_BASE_URL,
                   ).toString();
 
+                  const filename = attachment.filename.split('/').pop()
+                    || attachment.filename;
+
+                  const isImage = /\.(gif|png|jpe?g|webp)$/i.test(filename);
+
                   return (
                     <div key={index} className="chat-attachment">
-                      <button
-                        type="button"
-                        className="chat-image-button"
-                        onClick={() => setSelectedImage({
-                          src: imageUrl,
-                          filename: attachment.filename,
-                        })}
-                        aria-label={`View ${attachment.filename} in full size`}
-                      >
-                        <img
-                          src={imageUrl}
-                          alt={attachment.filename}
-                          className="chat-image"
-                        />
-                      </button>
+                      {isImage ? (
+                        <button
+                          type="button"
+                          className="chat-image-button"
+                          onClick={() => setSelectedImage({
+                            src: imageUrl,
+                            filename,
+                          })}
+                          aria-label={`View ${filename} in full size`}
+                        >
+                          <img
+                            src={imageUrl}
+                            alt={filename}
+                            className="chat-image"
+                          />
+                        </button>
+                      ) : (
+                        <a
+                          href={imageUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="chat-document-link"
+                          aria-label={`Open document ${filename}`}
+                        >
+                          <span className="chat-document-icon">
+                            📄
+                          </span>
+
+                          <span className="chat-document-name">
+                            {filename}
+                          </span>
+                        </a>
+                      )}
                     </div>
                   );
                 })}

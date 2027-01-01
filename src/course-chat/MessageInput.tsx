@@ -4,7 +4,8 @@ import type { KeyboardEvent } from 'react';
 import { errorMessage } from './api';
 
 const MAX_LENGTH = 2000;
-const MAX_FILE_SIZE = 3 * 1024 * 1024;
+const MAX_IMAGE_SIZE = 3 * 1024 * 1024;
+const MAX_DOCUMENT_SIZE = 5 * 1024 * 1024;
 const MAX_FILES = 5;
 
 const ACCEPTED_IMAGE_TYPES = [
@@ -12,6 +13,18 @@ const ACCEPTED_IMAGE_TYPES = [
   'image/png',
   'image/jpeg',
   'image/webp',
+];
+
+const ACCEPTED_DOCUMENT_TYPES = [
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'application/vnd.ms-excel',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+  'application/vnd.ms-powerpoint',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation',
+  'text/plain',
+  'text/csv',
 ];
 
 interface MessageInputProps {
@@ -28,18 +41,24 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Create preview URLs for all selected images.
+  // Create preview URLs only for selected images.
   useEffect(() => {
-    const urls = files.map((file) => URL.createObjectURL(file));
+    const urls = files.map((file) => (
+      ACCEPTED_IMAGE_TYPES.includes(file.type)
+        ? URL.createObjectURL(file)
+        : ''
+    ));
 
     setPreviewUrls(urls);
 
     return () => {
-      urls.forEach((url) => URL.revokeObjectURL(url));
+      urls.forEach((url) => {
+        if (url) URL.revokeObjectURL(url);
+      });
     };
   }, [files]);
 
-  // Validate and store selected images.
+  // Validate and store selected attachments.
   const handleFileChange = (selectedFiles: FileList | null) => {
     setError('');
 
@@ -48,21 +67,43 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
     if (newFiles.length === 0) return;
 
     if (newFiles.length > MAX_FILES) {
-      setError('You can attach a maximum of 5 images per message.');
-      if (fileInputRef.current) fileInputRef.current.value = '';
+      setError('You can attach a maximum of 5 files per message.');
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+
       return;
     }
 
     for (const file of newFiles) {
-      if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-        setError('Only GIF, PNG, JPG, JPEG and WebP images are allowed.');
-        if (fileInputRef.current) fileInputRef.current.value = '';
-        return;
-      }
+      if (ACCEPTED_IMAGE_TYPES.includes(file.type)) {
+        if (file.size > MAX_IMAGE_SIZE) {
+          setError('Each image must be 3 MB or smaller.');
 
-      if (file.size > MAX_FILE_SIZE) {
-        setError('Each image must be 3 MB or smaller.');
-        if (fileInputRef.current) fileInputRef.current.value = '';
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+
+          return;
+        }
+      } else if (ACCEPTED_DOCUMENT_TYPES.includes(file.type)) {
+        if (file.size > MAX_DOCUMENT_SIZE) {
+          setError('Each document must be 5 MB or smaller.');
+
+          if (fileInputRef.current) {
+            fileInputRef.current.value = '';
+          }
+
+          return;
+        }
+      } else {
+        setError('This file type is not supported.');
+
+        if (fileInputRef.current) {
+          fileInputRef.current.value = '';
+        }
+
         return;
       }
     }
@@ -70,11 +111,12 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
     setFiles(newFiles);
   };
 
-  // Remove an individual selected image.
+  // Remove an individual selected attachment.
   const removeFile = (index: number) => {
     setFiles((currentFiles) =>
       currentFiles.filter((_, fileIndex) => fileIndex !== index),
     );
+
     setError('');
 
     if (fileInputRef.current) {
@@ -121,32 +163,47 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
         </div>
       )}
 
-      {/* Preview all selected images */}
+      {/* Preview selected images and display selected documents. */}
       {files.length > 0 && (
         <div className="chat-file-previews">
-          {files.map((file, index) => (
-            <div className="chat-file-preview" key={`${file.name}-${index}`}>
-              <img
-                src={previewUrls[index]}
-                alt={`Selected image ${index + 1}`}
-                className="chat-file-preview-image"
-              />
+          {files.map((file, index) => {
+            const isImage = ACCEPTED_IMAGE_TYPES.includes(file.type);
 
-              <span className="chat-file-name" title={file.name}>
-                {file.name}
-              </span>
-
-              <button
-                type="button"
-                className="chat-file-remove"
-                onClick={() => removeFile(index)}
-                disabled={sending}
-                aria-label={`Remove ${file.name}`}
+            return (
+              <div
+                className="chat-file-preview"
+                key={`${file.name} -${index} `}
               >
-                &times;
-              </button>
-            </div>
-          ))}
+                {isImage ? (
+                  <img
+                    src={previewUrls[index]}
+                    alt={`Selected image ${index + 1} `}
+                    className="chat-file-preview-image"
+                  />
+                ) : (
+                  <div className="chat-document-preview">
+                    <span className="chat-document-icon">
+                      📄
+                    </span>
+                  </div>
+                )}
+
+                <span className="chat-file-name" title={file.name}>
+                  {file.name}
+                </span>
+
+                <button
+                  type="button"
+                  className="chat-file-remove"
+                  onClick={() => removeFile(index)}
+                  disabled={sending}
+                  aria-label={`Remove ${file.name} `}
+                >
+                  &times;
+                </button>
+              </div>
+            );
+          })}
         </div>
       )}
 
@@ -164,7 +221,7 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
 
         <input
           type="file"
-          accept="image/gif,image/png,image/jpeg,image/webp"
+          accept="image/gif,image/png,image/jpeg,image/webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv"
           multiple
           ref={fileInputRef}
           onChange={(event) => handleFileChange(event.target.files)}
