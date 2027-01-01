@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 
+import EmojiPicker from 'emoji-picker-react';
+
 import { errorMessage } from './api';
 
 const MAX_LENGTH = 2000;
@@ -38,8 +40,31 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
   const [error, setError] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
+  const [showEmojiPicker, setShowEmojiPicker] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const emojiPickerRef = useRef<HTMLDivElement>(null);
+
+  // Close the emoji picker when clicking outside it.
+  useEffect(() => {
+    if (!showEmojiPicker) return;
+
+    const handleClickOutside = (event: PointerEvent) => {
+      if (
+        emojiPickerRef.current &&
+        !emojiPickerRef.current.contains(event.target as Node)
+      ) {
+        setShowEmojiPicker(false);
+      }
+    };
+
+    document.addEventListener('pointerdown', handleClickOutside);
+
+    return () => {
+      document.removeEventListener('pointerdown', handleClickOutside);
+    };
+  }, [showEmojiPicker]);
 
   // Create preview URLs only for selected images.
   useEffect(() => {
@@ -57,6 +82,34 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
       });
     };
   }, [files]);
+
+  // Insert the selected emoji at the current cursor position.
+  const handleEmojiClick = (emoji: string) => {
+    const textarea = textareaRef.current;
+
+    if (!textarea) return;
+
+    const start = textarea.selectionStart;
+    const end = textarea.selectionEnd;
+
+    const updatedText =
+      text.slice(0, start) + emoji + text.slice(end);
+
+    if (updatedText.length > MAX_LENGTH) {
+      setError(`Message cannot exceed ${MAX_LENGTH} characters.`);
+      return;
+    }
+
+    setText(updatedText);
+    setError('');
+
+    requestAnimationFrame(() => {
+      textarea.focus();
+
+      const newCursorPosition = start + emoji.length;
+      textarea.setSelectionRange(newCursorPosition, newCursorPosition);
+    });
+  };
 
   // Validate and store selected attachments.
   const handleFileChange = (selectedFiles: FileList | null) => {
@@ -137,6 +190,7 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
 
       setText('');
       setFiles([]);
+      setShowEmojiPicker(false);
 
       if (fileInputRef.current) {
         fileInputRef.current.value = '';
@@ -208,7 +262,31 @@ const MessageInput = ({ onSend, placeholder }: MessageInputProps) => {
       )}
 
       <div className="chat-input">
+        <div className="chat-emoji-picker-wrapper" ref={emojiPickerRef}>
+          <button
+            type="button"
+            className="btn btn-light chat-emoji-button"
+            onClick={() => setShowEmojiPicker((current) => !current)}
+            disabled={sending}
+            aria-label="Choose emoji"
+            title="Choose emoji"
+          >
+            😊
+          </button>
+
+          {showEmojiPicker && (
+            <div className="chat-emoji-picker">
+              <EmojiPicker
+                onEmojiClick={(emojiData) => handleEmojiClick(emojiData.emoji)}
+                width={320}
+                height={400}
+              />
+            </div>
+          )}
+        </div>
+
         <textarea
+          ref={textareaRef}
           className="form-control"
           rows={2}
           maxLength={MAX_LENGTH}

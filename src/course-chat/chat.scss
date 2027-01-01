@@ -237,3 +237,21 @@
   white-space: nowrap;
   font-size: 0.85rem;
 }
+
+.chat-emoji-picker-wrapper {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.chat-emoji-button {
+  font-size: 1.4rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #dee2e6;
+}
+
+.chat-emoji-picker {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 1000;
+}
